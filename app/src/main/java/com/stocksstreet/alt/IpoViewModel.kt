@@ -1,0 +1,287 @@
+package com.stocksstreet.alt
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+class IpoViewModel(app: Application) : AndroidViewModel(app) {
+    private val store = IpoStore(app)
+
+    var ipos by mutableStateOf(store.load())
+        private set
+    var selectedId by mutableStateOf<String?>(null)
+    var refreshing by mutableStateOf(false)
+        private set
+    var progress by mutableStateOf("")
+        private set
+    var quiet by mutableStateOf(false)      // true for automatic refreshes (no progress bar)
+        private set
+    var status by mutableStateOf<String?>(null)
+    var lastRefresh by mutableStateOf(store.lastRefresh)
+        private set
+
+    var themeMode by mutableStateOf(store.themeMode)
+        private set
+    var dailyEnabled by mutableStateOf(store.dailyEnabled)
+        private set
+
+    var news by mutableStateOf<List<NewsItem>>(emptyList())
+        private set
+    var newsState by mutableStateOf(0)      // 0 idle, 1 loading, 2 error, 3 done
+        private set
+    private var newsFor: String? = null
+
+    var history by mutableStateOf<List<Candle>>(emptyList())
+        private set
+    var historyState by mutableStateOf(0)   // 0 idle, 1 loading, 2 no data, 3 done, 4 no symbol
+        private set
+    private var historyFor: String? = null
+
+
+    init {
+        Notifier.ensureChannel(app)
+        if (store.dailyEnabled) Scheduler.apply(app, true, keepExisting = true)
+    }
+
+    /** Called when the app returns to the foreground (the background job may have updated the file). */
+    fun reload() {
+        if (!refreshing) {
+            ipos = store.load()
+            lastRefresh = store.lastRefresh
+        }
+    }
+
+    private var loop: Job? = null
+    private var lastAttempt = 0L
+    private var failStreak = 0
+
+    /**
+     * Keeps prices fresh while the app is on screen: refreshes right away if the data is stale,
+     * then every minute during market hours (Mon-Fri 9:15-15:30 IST). Stops when the app is hidden.
+     */
+    fun startAutoRefresh() {
+        loop?.cancel()
+        loop = viewModelScope.launch {
+            val age = System.currentTimeMillis() - lastAttempt
+            val staleAfter = if (marketHoursNow()) 60_000L else 30 * 60_000L
+            if (age > staleAfter) refreshAll(silent = true)
+            while (true) {
+                delay(15_000L)
+                // 1 minute normally; backs off (2, 3, 4, 5 min) if prices keep failing, e.g. rate limiting.
+                val every = 60_000L * (1 + failStreak.coerceAtMost(4))
+                if (marketHoursNow() && !refreshing && System.currentTimeMillis() - lastAttempt >= every) {
+                    refreshAll(silent = true)
+                }
+            }
+        }
+    }
+
+    fun stopAutoRefresh() {
+        loop?.cancel()
+        loop = null
+    }
+
+    fun upsert(i: Ipo) {
+        ipos = if (ipos.any { it.id == i.id }) ipos.map { if (it.id == i.id) i else it } else listOf(i) + ipos
+        store.save(ipos)
+    }
+
+    fun toggleFavorite(id: String) {
+        ipos = ipos.map { if (it.id == id) it.copy(favorite = !it.favorite) else it }
+        store.save(ipos)
+    }
+
+    fun delete(id: String) {
+        ipos = ipos.filter { it.id != id }
+        store.save(ipos)
+        if (selectedId == id) selectedId = null
+    }
+
+    fun resetToSheet() {
+        store.reset()
+        ipos = store.seed()
+        lastRefresh = 0L
+        selectedId = null
+        status = "Restored the original sheet data"
+    }
+
+    fun setTheme(mode: Int) {
+        themeMode = mode
+        store.themeMode = mode
+    }
+
+    fun setDaily(enabled: Boolean) {
+        dailyEnabled = enabled
+        store.dailyEnabled = enabled
+        Scheduler.apply(getApplication<Application>(), enabled)
+        status = if (enabled) "Daily update on (about 4:45 pm IST on trading days)" else "Daily update off"
+    }
+
+    fun refreshAll(silent: Boolean = false) {
+        if (refreshing) return
+        viewModelScope.launch {
+            refreshing = true
+            quiet = silent
+            lastAttempt = System.currentTimeMillis()
+            val base = ipos
+            progress = "Updating 0/${base.size}"
+            val res = Refresher.run(base) { done, total -> progress = "Updating $done/$total" }
+            failStreak = if (res.isEmpty() && base.isNotEmpty()) failStreak + 1 else 0
+            val before = ipos.associateBy { it.id }
+            var merged = Refresher.merge(ipos, res)
+            merged = Alerts.check(getApplication<Application>(), merged)
+            ipos = merged
+            store.save(ipos)
+            if (res.isNotEmpty()) {
+                store.lastRefresh = System.currentTimeMillis()
+                lastRefresh = store.lastRefresh
+            }
+            val newlyListed = merged.filter { it.isListed && before[it.id]?.isListed == false }
+            val listedTargets = base.count { it.isListed }
+            val updated = res.values.count { it.isListed }
+            refreshing = false
+            quiet = false
+            progress = ""
+            status = when {
+                newlyListed.isNotEmpty() ->
+                    "Now listed: " + newlyListed.joinToString { it.name } + ". Check the details."
+                silent -> null
+                res.isEmpty() -> if (silent) null else "Couldn't fetch prices. Check your internet. Showing saved prices."
+                updated < listedTargets -> "Updated $updated of $listedTargets prices. Open an IPO and set its symbol where missing."
+                else -> "All $listedTargets prices updated"
+            }
+        }
+    }
+
+    fun refreshOne(id: String) {
+        val i = ipos.firstOrNull { it.id == id } ?: return
+        if (refreshing) return
+        viewModelScope.launch {
+            refreshing = true
+            progress = "Updating…"
+            val r = withContext(Dispatchers.IO) { if (i.isListed) Quotes.refresh(i) else Quotes.detectListing(i) }
+            if (r != null) {
+                ipos = ipos.map { cur ->
+                    if (cur.id == id) cur.copy(
+                        cmp = r.cmp, cmpDate = r.cmpDate, symbol = r.symbol, autoSymbol = r.autoSymbol,
+                        listingDate = r.listingDate, listingPrice = r.listingPrice, autoListed = r.autoListed
+                    ) else cur
+                }
+            }
+            status = when {
+                r == null && i.isListed -> "Couldn't get a price. Use Edit to set the symbol (e.g. NAME.NS)."
+                r == null -> "Not listed yet, or the stock isn't available on Yahoo yet."
+                !i.isListed -> "Detected as listed. Moved to the Listed tab."
+                else -> "Price updated"
+            }
+            ipos = Alerts.check(getApplication<Application>(), ipos)
+            store.save(ipos)
+            refreshing = false
+            progress = ""
+        }
+    }
+
+    fun loadNews(i: Ipo) {
+        if (newsFor == i.id && newsState == 3) return
+        newsFor = i.id
+        newsState = 1
+        news = emptyList()
+        viewModelScope.launch {
+            try {
+                val r = withContext(Dispatchers.IO) { NewsFeed.fetch(i.name) }
+                if (newsFor == i.id) { news = r; newsState = 3 }
+            } catch (e: Exception) {
+                if (newsFor == i.id) newsState = 2
+            }
+        }
+    }
+
+    fun loadHistory(i: Ipo) {
+        val key = i.id + "|" + i.symbol
+        if (!i.isListed || i.symbol.isBlank()) {
+            historyFor = key
+            history = emptyList()
+            historyState = if (i.isListed) 4 else 0
+            return
+        }
+        if (historyFor == key && historyState == 3) return
+        historyFor = key
+        historyState = 1
+        history = emptyList()
+        viewModelScope.launch {
+            try {
+                val c = withContext(Dispatchers.IO) { Yahoo.fetchChart(i.symbol, "2y") }
+                if (historyFor == key) {
+                    history = c?.candles ?: emptyList()
+                    historyState = if (history.isEmpty()) 2 else 3
+                }
+            } catch (e: Exception) {
+                if (historyFor == key) historyState = 2
+            }
+        }
+    }
+
+    // ── Backup / restore / export ──
+
+    fun backupText(): String = store.toJsonText(ipos)
+
+    fun csvText(): String {
+        fun q(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
+        fun n(v: Double?) = if (v == null) "" else Fmt.plain(v)
+        fun p(v: Double?) = if (v == null) "" else String.format(Locale.US, "%.2f", v * 100)
+        val sb = StringBuilder("Company,Type,Listing date,IPO price,Listing price,Listing gain %,CMP,CMP date,Gain at CMP %,Symbol,Watchlist,Buy price,Qty,P&L\n")
+        ipos.forEach { i ->
+            sb.append(
+                listOf(
+                    q(i.name), i.type, i.listingDate ?: "", n(i.issuePrice), n(i.listingPrice), p(i.listingGain),
+                    n(i.cmp), i.cmpDate ?: "", p(i.cmpGain), i.symbol, if (i.favorite) "yes" else "",
+                    n(i.buyPrice), n(i.qty), n(i.pnl)
+                ).joinToString(",")
+            ).append("\n")
+        }
+        return sb.toString()
+    }
+
+    fun writeTo(uri: Uri, content: String, doneMessage: String) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openOutputStream(uri)!!.use { it.write(content.toByteArray()) }
+                }
+                status = doneMessage
+            } catch (e: Exception) {
+                status = "Couldn't save the file"
+            }
+        }
+    }
+
+    fun restore(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val text = withContext(Dispatchers.IO) {
+                    getApplication<Application>().contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
+                }
+                val list = store.parse(text)
+                if (list.isEmpty()) throw IllegalArgumentException("empty")
+                ipos = list
+                store.save(list)
+                selectedId = null
+                status = "Restored ${list.size} IPOs from the backup"
+            } catch (e: Exception) {
+                status = "That file isn't a valid ALT backup"
+            }
+        }
+    }
+
+    fun newId(): String = "u" + System.currentTimeMillis()
+}

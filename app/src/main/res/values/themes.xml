@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ALT" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/alt_navy</item>
+        <item name="android:statusBarColor">@color/alt_navy</item>
+        <item name="android:navigationBarColor">@color/alt_navy</item>
+    </style>
+</resources>
