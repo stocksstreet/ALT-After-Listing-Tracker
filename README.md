@@ -1,6 +1,6 @@
 # After Listing Tracker [ALT] by stocksstreet
 
-An Android app to track the post-listing performance of 133 mainboard IPOs listed in 2026 (data snapshot: 21 Dec 2026), follow your own profit and loss, and set price alerts.
+An Android app to track the post-listing performance of mainboard IPOs listed from 2026, follow your own profit and loss, and set price alerts.
 
 > **Note:** ALT is distributed directly through GitHub Releases, not the Google Play Store. It needs no brokerage login. Your holdings and watchlist stay on your device.
 
@@ -24,6 +24,8 @@ An Android app to track the post-listing performance of 133 mainboard IPOs liste
 - Prices refresh automatically every minute during market hours.
 - Market open / closed indicator.
 - Light, dark or system theme.
+
+## Screenshots
 
 ## Download and install
 1. Download `ALT-AfterListingTracker-v1.0.0.apk` from the [Releases](../../releases) page. Requires Android 8.0 or later.
