@@ -1,6 +1,7 @@
 package com.stocksstreet.alt
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -65,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -163,6 +165,14 @@ fun HomeScreen(vm: IpoViewModel, snack: SnackbarHostState, requestNotif: () -> U
     var showAbout by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
+
+    // Back button: first clear the search text (or a filter), so the list returns to normal;
+    // only then does Back leave the app.
+    val focus = LocalFocusManager.current
+    BackHandler(enabled = query.isNotEmpty() || filter != 0) {
+        if (query.isNotEmpty()) query = "" else filter = 0
+        focus.clearFocus()
+    }
 
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri != null) vm.writeTo(uri, vm.backupText(), "Backup saved")
