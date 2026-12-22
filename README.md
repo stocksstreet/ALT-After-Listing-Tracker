@@ -26,6 +26,14 @@ An Android app to track the post-listing performance of mainboard IPOs listed fr
 - Light, dark or system theme.
 
 ## Screenshots
+<img width="200" alt="Add-ipo" src="add-ipo.jpg" />
+<img width="200" alt="Watchlist" src="watchlist.jpg" />
+<img width="200" alt="perf-afterlisting" src="high-low.jpg" />
+<img width="200" alt="Below-ipoprice" src="below-ipo-price.jpg" />
+<img width="200" alt="Anchorlock" src="company-page.jpg" />
+<img width="200" alt="Add-scrip" src="holdings.jpg" />
+<img width="200" alt="Anchor lock-in" src="anchor-lockin.jpg" />
+<img width="200" alt="About-the-app" src="about.jpg" />
 
 ## Download and install
 1. Download `ALT-AfterListingTracker-v1.0.0.apk` from the [Releases](../../releases) page. Requires Android 8.0 or later.
