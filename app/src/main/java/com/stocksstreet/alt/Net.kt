@@ -43,8 +43,15 @@ object Yahoo {
     private fun JSONArray.num(k: Int, fallback: Double): Double =
         if (k < length() && !isNull(k)) getDouble(k) else fallback
 
-    fun fetchChart(symbol: String, range: String): Chart? {
-        val url = "https://query1.finance.yahoo.com/v8/finance/chart/${enc(symbol)}?range=$range&interval=1d"
+    fun fetchChart(symbol: String, range: String, from: LocalDate? = null): Chart? {
+        // With a start date we ask for an explicit period: for very recent listings Yahoo
+        // otherwise returns coarse (monthly) data, which collapses to a single point.
+        val span = if (from != null) {
+            val p1 = from.minusDays(4).atStartOfDay(IST).toEpochSecond()
+            val p2 = System.currentTimeMillis() / 1000 + 2 * 86400
+            "period1=$p1&period2=$p2"
+        } else "range=$range"
+        val url = "https://query1.finance.yahoo.com/v8/finance/chart/${enc(symbol)}?$span&interval=1d"
         val root = JSONObject(Net.get(url))
         val results = root.getJSONObject("chart").optJSONArray("result") ?: return null
         if (results.length() == 0) return null
@@ -69,6 +76,41 @@ object Yahoo {
         val ftd = r.optJSONObject("meta")?.optLong("firstTradeDate", 0L) ?: 0L
         val first = if (ftd > 0) Instant.ofEpochSecond(ftd).atZone(IST).toLocalDate() else null
         return Chart(out, first)
+    }
+
+    /** 52-week low/high (for stocks listed under a year ago this equals "since listing"). */
+    fun fetchRange52(symbol: String): Pair<Double, Double>? {
+        val url = "https://query1.finance.yahoo.com/v8/finance/chart/${enc(symbol)}?range=1y&interval=1d"
+        val r = JSONObject(Net.get(url)).getJSONObject("chart").optJSONArray("result")?.optJSONObject(0) ?: return null
+        val meta = r.optJSONObject("meta")
+        val highs = ArrayList<Double>()
+        val lows = ArrayList<Double>()
+        if (meta != null) {
+            for (key in listOf("fiftyTwoWeekHigh", "regularMarketDayHigh")) {
+                if (meta.has(key) && !meta.isNull(key)) highs.add(meta.getDouble(key))
+            }
+            for (key in listOf("fiftyTwoWeekLow", "regularMarketDayLow")) {
+                if (meta.has(key) && !meta.isNull(key)) lows.add(meta.getDouble(key))
+            }
+            if (meta.has("regularMarketPrice") && !meta.isNull("regularMarketPrice")) {
+                highs.add(meta.getDouble("regularMarketPrice")); lows.add(meta.getDouble("regularMarketPrice"))
+            }
+        }
+        val q = r.optJSONObject("indicators")?.optJSONArray("quote")?.optJSONObject(0)
+        val hs = q?.optJSONArray("high")
+        val ls = q?.optJSONArray("low")
+        if (hs != null) {
+            for (n in 0 until hs.length()) {
+                if (!hs.isNull(n)) highs.add(hs.getDouble(n))
+            }
+        }
+        if (ls != null) {
+            for (n in 0 until ls.length()) {
+                if (!ls.isNull(n)) lows.add(ls.getDouble(n))
+            }
+        }
+        if (highs.isEmpty() || lows.isEmpty()) return null
+        return Pair(lows.min(), highs.max())
     }
 
     /** Last available daily price. On weekends/holidays this is the previous trading day's close. */

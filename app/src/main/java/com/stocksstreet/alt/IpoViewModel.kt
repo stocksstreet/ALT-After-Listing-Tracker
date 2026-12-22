@@ -43,6 +43,9 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
 
     var history by mutableStateOf<List<Candle>>(emptyList())
         private set
+    var rangeLow by mutableStateOf<Double?>(null)
+    var rangeHigh by mutableStateOf<Double?>(null)
+    var rangeState by mutableStateOf(0)   // 0 idle, 1 loading, 2 unavailable, 3 done
     var historyState by mutableStateOf(0)   // 0 idle, 1 loading, 2 no data, 3 done, 4 no symbol
         private set
     private var historyFor: String? = null
@@ -208,6 +211,23 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadHistory(i: Ipo) {
         val key = i.id + "|" + i.symbol
+        if (i.isListed && i.symbol.isNotBlank()) {
+            rangeState = 1
+            viewModelScope.launch {
+                val rr = try { withContext(Dispatchers.IO) { Yahoo.fetchRange52(i.symbol) } } catch (e: Exception) { null }
+                if (i.id + "|" + i.symbol == key) {
+                    // Include the saved listing and current prices so the range is never narrower than known data.
+                    val known = listOfNotNull(i.listingPrice, i.cmp?.let { it * i.shareFactor })
+                    if (rr != null) {
+                        rangeLow = (listOf(rr.first * i.shareFactor) + known).min()
+                        rangeHigh = (listOf(rr.second * i.shareFactor) + known).max()
+                        rangeState = 3
+                    } else if (known.isNotEmpty()) {
+                        rangeLow = known.min(); rangeHigh = known.max(); rangeState = 3
+                    } else rangeState = 2
+                }
+            }
+        }
         if (!i.isListed || i.symbol.isBlank()) {
             historyFor = key
             history = emptyList()
@@ -220,9 +240,35 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
         history = emptyList()
         viewModelScope.launch {
             try {
-                val c = withContext(Dispatchers.IO) { Yahoo.fetchChart(i.symbol, "2y") }
+                val ld = parseDate(i.listingDate)
+                val all = withContext(Dispatchers.IO) {
+                    // Try several ways to get daily candles; some tickers answer only one of them.
+                    val syms = buildList {
+                        add(i.symbol)
+                        if (i.symbol.endsWith(".NS")) add(i.symbol.removeSuffix(".NS") + ".BO")
+                        else if (i.symbol.endsWith(".BO")) add(i.symbol.removeSuffix(".BO") + ".NS")
+                    }
+                    var best: List<Candle> = emptyList()
+                    loop@ for (sym in syms) {
+                        for (attempt in 0..3) {
+                            val c = try {
+                                when (attempt) {
+                                    0 -> Yahoo.fetchChart(sym, "2y", ld)
+                                    1 -> Yahoo.fetchChart(sym, "3mo")
+                                    2 -> Yahoo.fetchChart(sym, "1mo")
+                                    else -> Yahoo.fetchChart(sym, "max")
+                                }
+                            } catch (e: Exception) { null }
+                            var list = c?.candles ?: emptyList()
+                            if (ld != null) list = list.filter { !it.date.isBefore(ld) }
+                            if (list.size > best.size) best = list
+                            if (best.size >= 2) break@loop
+                        }
+                    }
+                    best
+                }
                 if (historyFor == key) {
-                    history = c?.candles ?: emptyList()
+                    history = all
                     historyState = if (history.isEmpty()) 2 else 3
                 }
             } catch (e: Exception) {

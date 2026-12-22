@@ -213,25 +213,19 @@ fun DetailScreen(vm: IpoViewModel, i: Ipo, snack: SnackbarHostState, requestNoti
                     }
                 }
 
-                // Chart
+                // 52-week high / low (since listing)
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Price since listing", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("52-week high / low (since listing)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         Spacer(Modifier.height(8.dp))
-                        when (vm.historyState) {
+                        when (vm.rangeState) {
                             1 -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                             3 -> {
-                                PriceChart(vm.history, i.issuePrice, i.shareFactor)
-                                val vals = vm.history.map { it.close * i.shareFactor }
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    "${Fmt.date(vm.history.first().date)} → ${Fmt.date(vm.history.last().date)}   ·   Low ${Fmt.priceShort(vals.min())}   High ${Fmt.priceShort(vals.max())}",
-                                    fontSize = 11.sp, color = onSurfaceSoft
-                                )
-                                Text("Dashed line = IPO price", fontSize = 11.sp, color = onSurfaceSoft)
+                                InfoRow("High", Fmt.price(vm.rangeHigh))
+                                InfoRow("Low", Fmt.price(vm.rangeLow))
+                                Text("Updated each time you open this page.", fontSize = 11.sp, color = onSurfaceSoft)
                             }
-                            4 -> Text("Set the price symbol (Edit) or refresh prices to see the chart.", fontSize = 12.sp, color = onSurfaceSoft)
-                            else -> Text("Chart not available right now.", fontSize = 12.sp, color = onSurfaceSoft)
+                            else -> Text("Not available right now. Refresh prices and try again.", fontSize = 12.sp, color = onSurfaceSoft)
                         }
                     }
                 }
