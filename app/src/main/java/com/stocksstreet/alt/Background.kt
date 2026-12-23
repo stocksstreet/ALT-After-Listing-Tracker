@@ -135,7 +135,8 @@ object Refresher {
         val r = res[cur.id]
         if (r == null) cur else cur.copy(
             cmp = r.cmp, cmpDate = r.cmpDate, symbol = r.symbol, autoSymbol = r.autoSymbol,
-            listingDate = r.listingDate, listingPrice = r.listingPrice, autoListed = r.autoListed
+            listingDate = r.listingDate, listingPrice = r.listingPrice, autoListed = r.autoListed,
+            dayPct = r.dayPct
         )
     }
 }
@@ -148,7 +149,8 @@ class DailyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             val store = IpoStore(applicationContext)
             val base = store.load()
             val res = Refresher.run(base)
-            var list = Refresher.merge(base, res)
+            // Read the file again: the user may have edited something while prices were loading.
+            var list = Refresher.merge(store.load(), res)
             list = Alerts.check(applicationContext, list)
             store.save(list)
             if (res.isNotEmpty()) store.lastRefresh = System.currentTimeMillis()
@@ -176,8 +178,47 @@ class DailyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     }
 }
 
+/** True while the app is on screen; it then checks alerts itself every minute. */
+object AppState {
+    @Volatile var visible = false
+}
+
+/** Checks stocks that have a price alert, about every 15 minutes in market hours, while the app is closed. */
+class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        if (AppState.visible || !alertHoursNow()) return Result.success()
+        return try {
+            val store = IpoStore(applicationContext)
+            val targets = store.load().filter { it.isListed && it.hasAlert }
+            if (targets.isEmpty()) return Result.success()
+            val res = Refresher.run(targets)
+            // If the app was opened meanwhile, it checks alerts itself and owns the saved data.
+            if (res.isEmpty() || AppState.visible) return Result.success()
+            val list = Refresher.merge(store.load(), res)
+            store.save(Alerts.check(applicationContext, list))
+            Result.success()
+        } catch (e: Exception) {
+            Result.success()   // the next run is only 15 minutes away
+        }
+    }
+}
+
 object Scheduler {
     private const val NAME = "alt_daily_update"
+    private const val ALERTS = "alt_price_alerts"
+
+    /** Background alert checks run only while at least one stock has an alert. 15 minutes is Android's minimum. */
+    fun applyAlerts(ctx: Context, needed: Boolean) {
+        val wm = WorkManager.getInstance(ctx)
+        if (!needed) {
+            wm.cancelUniqueWork(ALERTS)
+            return
+        }
+        val req = PeriodicWorkRequestBuilder<AlertWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        wm.enqueueUniquePeriodicWork(ALERTS, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
 
     /** Runs about 4:45 pm IST every day (weekends are skipped inside the worker). */
     fun apply(ctx: Context, enabled: Boolean, keepExisting: Boolean = false) {

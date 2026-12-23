@@ -22,9 +22,43 @@ class IpoStore(private val ctx: Context) {
         set(v) { prefs.edit().putBoolean("daily_enabled", v).apply() }
 
     fun load(): List<Ipo> = try {
-        if (file.exists()) parse(file.readText()) else seed()
+        if (file.exists()) upgrade(parse(file.readText())) else seed().also { listVersion = LIST_VERSION }
     } catch (e: Exception) {
         seed()
+    }
+
+    private var listVersion: Int
+        get() = prefs.getInt("list_version", 1)
+        set(v) { prefs.edit().putInt("list_version", v).apply() }
+
+    /** Adds the built-in price symbol to built-in IPOs that have none. Everything else is left as it is. */
+    fun fillSymbols(list: List<Ipo>): List<Ipo> {
+        val built = seed().associateBy { it.id }
+        return list.map { i ->
+            val b = built[i.id]
+            if (b != null && b.name == i.name && i.symbol.isBlank()) i.copy(symbol = b.symbol, autoSymbol = true) else i
+        }
+    }
+
+    /**
+     * Runs once after an app update that brings a longer built-in list: fills in missing symbols and
+     * adds the new IPOs, unless the user already has them (same symbol or same first word of the name).
+     */
+    private fun upgrade(list: List<Ipo>): List<Ipo> {
+        if (listVersion >= LIST_VERSION) return list
+        val filled = fillSymbols(list)
+        val added = seed().filter { n ->
+            n.id in NEW_IDS && filled.none { it.id == n.id || it.symbol == n.symbol || firstWord(it.name) == firstWord(n.name) }
+        }
+        val out = added + filled
+        save(out)
+        listVersion = LIST_VERSION
+        return out
+    }
+
+    private companion object {
+        const val LIST_VERSION = 2
+        val NEW_IDS = setOf("w1", "w2")   // built-in IPOs added in list version 2 (app 1.0.1)
     }
 
     fun seed(): List<Ipo> =
@@ -71,7 +105,8 @@ class IpoStore(private val ctx: Context) {
         alertBelow = o.d("alertBelow"),
         firedAbove = o.b("firedAbove"),
         firedBelow = o.b("firedBelow"),
-        autoListed = o.b("autoListed")
+        autoListed = o.b("autoListed"),
+        dayPct = o.d("dayPct")
     )
 
     private fun toJson(i: Ipo): JSONObject = JSONObject().apply {
@@ -95,5 +130,6 @@ class IpoStore(private val ctx: Context) {
         put("firedAbove", i.firedAbove)
         put("firedBelow", i.firedBelow)
         put("autoListed", i.autoListed)
+        put("dayPct", i.dayPct ?: JSONObject.NULL)
     }
 }

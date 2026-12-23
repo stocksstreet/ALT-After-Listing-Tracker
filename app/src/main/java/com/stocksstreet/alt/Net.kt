@@ -77,7 +77,10 @@ object Yahoo {
         val ftd = meta?.optLong("firstTradeDate", 0L) ?: 0L
         val first = if (ftd > 0) Instant.ofEpochSecond(ftd).atZone(IST).toLocalDate() else null
         val longName = if (meta == null || meta.isNull("longName")) "" else meta.optString("longName", "")
-        return Chart(out, first, longName)
+        // Yahoo's own daily change: right even when the previous day is missing from the candles.
+        val dayPct = if (meta == null || meta.isNull("regularMarketChangePercent")) null
+            else meta.optDouble("regularMarketChangePercent").takeIf { !it.isNaN() }?.div(100)
+        return Chart(out, first, longName, dayPct)
     }
 
     /** 52-week low/high (for stocks listed under a year ago this equals "since listing"). */
@@ -117,8 +120,9 @@ object Yahoo {
 
     /** Last available daily price. On weekends/holidays this is the previous trading day's close. */
     fun fetchQuote(symbol: String): Quote? {
-        val last = fetchChart(symbol, "5d")?.candles?.lastOrNull() ?: return null
-        return Quote(last.close, last.date)
+        val chart = fetchChart(symbol, "5d") ?: return null
+        val last = chart.candles.lastOrNull() ?: return null
+        return Quote(last.close, last.date, chart.dayPct)
     }
 
     /** Indian (.NS/.BO) symbols Yahoo returns for a search text, NSE first. */
@@ -178,7 +182,7 @@ object Quotes {
                 val ratio = q.price * i.shareFactor / i.issuePrice
                 if (ratio < 0.05 || ratio > 20) return null   // probably matched the wrong company
             }
-            return i.copy(symbol = sym, autoSymbol = auto, cmp = q.price, cmpDate = q.date.toString())
+            return i.copy(symbol = sym, autoSymbol = auto, cmp = q.price, cmpDate = q.date.toString(), dayPct = q.dayPct)
         } catch (e: Exception) {
             return null
         }
@@ -243,7 +247,7 @@ object Quotes {
         return i.copy(
             symbol = sym, autoSymbol = auto,
             listingDate = firstDay.toString(), listingPrice = day1.open,
-            cmp = last.close, cmpDate = last.date.toString(), autoListed = true
+            cmp = last.close, cmpDate = last.date.toString(), autoListed = true, dayPct = chart.dayPct
         )
     }
 }

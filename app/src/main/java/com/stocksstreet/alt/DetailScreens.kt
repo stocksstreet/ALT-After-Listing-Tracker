@@ -137,6 +137,14 @@ fun DetailScreen(vm: IpoViewModel, i: Ipo, snack: SnackbarHostState, requestNoti
                             GainPill(i.cmpGain)
                             Text("  vs IPO price", fontSize = 12.sp)
                         }
+                        if (i.dayPct != null) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                (if (i.cmpDate == LocalDate.now(IST).toString()) "Today’s change: " else "Change on ${Fmt.date(i.cmpDate)}: ") +
+                                    "${Fmt.signed(i.dayChange)} (${Fmt.pct(i.dayPct)})",
+                                fontSize = 13.sp, fontWeight = FontWeight.Medium, color = gainColor(i.dayPct)
+                            )
+                        }
                         Spacer(Modifier.height(6.dp))
                         Text(
                             if (i.cmpDate != null) "Price as of ${Fmt.date(i.cmpDate)} (last trading day)" else "Saved price from the built-in list. Tap Refresh for the latest.",
@@ -208,7 +216,7 @@ fun DetailScreen(vm: IpoViewModel, i: Ipo, snack: SnackbarHostState, requestNoti
                             Spacer(Modifier.height(6.dp))
                             if (i.alertAbove != null) InfoRow("Notify when above", Fmt.price(i.alertAbove))
                             if (i.alertBelow != null) InfoRow("Notify when below", Fmt.price(i.alertBelow))
-                            Text("Checked whenever prices refresh (when you open the app, or in the daily update).", fontSize = 11.sp, color = onSurfaceSoft)
+                            Text("Checked every minute while the app is open, and about every 15 minutes in market hours when it is closed. Short spikes can be missed.", fontSize = 11.sp, color = onSurfaceSoft)
                         }
                     }
                 }
@@ -470,7 +478,8 @@ fun IpoFormDialog(
                             alertBelow = bl,
                             firedAbove = if (alertsChanged) false else (initial?.firedAbove ?: false),
                             firedBelow = if (alertsChanged) false else (initial?.firedBelow ?: false),
-                            autoListed = if (lp != initial?.listingPrice) false else (initial?.autoListed ?: false)
+                            autoListed = if (lp != initial?.listingPrice) false else (initial?.autoListed ?: false),
+                            dayPct = if (cm == initial?.cmp && sym == initial?.symbol) initial?.dayPct else null
                         )
                     )
                 }
@@ -510,7 +519,7 @@ fun SettingsDialog(vm: IpoViewModel, requestNotif: () -> Unit, onDismiss: () -> 
                     })
                 }
                 Text(
-                    "Android may delay background jobs a little, and battery-saver settings on some phones can stop them. Price alerts are always checked when you open the app.",
+                    "Android may delay background jobs a little, and battery-saver settings on some phones can stop them. Price alerts are checked about every 15 minutes in market hours while the app is closed, and every minute while it is open.",
                     fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
             }

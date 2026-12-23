@@ -150,6 +150,11 @@ private fun sortIpos(list: List<Ipo>, key: Int, asc: Boolean): List<Ipo> = when 
         val without = list.filter { it.cmpGain == null }
         (if (asc) withGain.sortedBy { it.cmpGain } else withGain.sortedByDescending { it.cmpGain }) + without
     }
+    3 -> {
+        val withDay = list.filter { it.dayPct != null }
+        val without = list.filter { it.dayPct == null }
+        (if (asc) withDay.sortedBy { it.dayPct } else withDay.sortedByDescending { it.dayPct }) + without
+    }
     else -> if (asc) list.sortedBy { it.listingDate ?: "" } else list.sortedByDescending { it.listingDate ?: "" }
 }
 
@@ -157,7 +162,7 @@ private fun sortIpos(list: List<Ipo>, key: Int, asc: Boolean): List<Ipo> = when 
 fun HomeScreen(vm: IpoViewModel, snack: SnackbarHostState, requestNotif: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
-    var sortKey by rememberSaveable { mutableIntStateOf(0) }      // 0 date, 1 name, 2 gain %
+    var sortKey by rememberSaveable { mutableIntStateOf(0) }      // 0 date, 1 name, 2 gain vs IPO, 3 day change
     var asc by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var showAdd by remember { mutableStateOf(false) }
@@ -246,8 +251,9 @@ fun HomeScreen(vm: IpoViewModel, snack: SnackbarHostState, requestNotif: () -> U
             ) {
                 val open = marketHoursNow()
                 Text(
-                    if (open) "● Market hours · updating every minute" else "○ Market closed (last close shown)",
-                    fontSize = 11.sp, color = if (open) GainGreen else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    if (open) "● Market open" else "○ Market closed · last close",
+                    fontSize = 11.sp, color = if (open) GainGreen else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                 )
                 Text("Updated ${Fmt.stamp(vm.lastRefresh)}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
             }
@@ -282,6 +288,9 @@ fun HomeScreen(vm: IpoViewModel, snack: SnackbarHostState, requestNotif: () -> U
                         if (sortKey == 0) { sortKey = 1; asc = true }
                         else if (sortKey == 1 && asc) { asc = false }
                         else { sortKey = 0; asc = false }
+                    },
+                    onDay = {
+                        if (sortKey == 3) asc = !asc else { sortKey = 3; asc = false }
                     },
                     onGain = {
                         if (sortKey == 2) asc = !asc else { sortKey = 2; asc = false }
@@ -359,7 +368,7 @@ private fun EmptyNote(text: String) {
 }
 
 @Composable
-private fun TableHeader(sortKey: Int, asc: Boolean, onCompany: () -> Unit, onGain: () -> Unit) {
+private fun TableHeader(sortKey: Int, asc: Boolean, onCompany: () -> Unit, onDay: () -> Unit, onGain: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val plain = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
     val companyLabel = when {
@@ -368,19 +377,29 @@ private fun TableHeader(sortKey: Int, asc: Boolean, onCompany: () -> Unit, onGai
         else -> "Company · Latest"
     }
     val gainLabel = when {
-        sortKey == 2 && asc -> "Gain % ▲"
-        sortKey == 2 -> "Gain % ▼"
-        else -> "Gain % ↕"
+        sortKey == 2 && asc -> "Gain\nvs IPO ▲"
+        sortKey == 2 -> "Gain\nvs IPO ▼"
+        else -> "Gain\nvs IPO ↕"
+    }
+    val dayLabel = when {
+        sortKey == 3 && asc -> "CMP\nday ▲"
+        sortKey == 3 -> "CMP\nday ▼"
+        else -> "CMP\nday ↕"
     }
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 companyLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                color = if (sortKey != 2) primary else plain,
+                color = if (sortKey < 2) primary else plain,
                 modifier = Modifier.weight(0.40f).clickable(onClick = onCompany)
             )
             Text("Listed", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = plain, textAlign = TextAlign.End, modifier = Modifier.weight(0.19f))
-            Text("CMP", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = plain, textAlign = TextAlign.End, modifier = Modifier.weight(0.19f))
+            Text(
+                dayLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                color = if (sortKey == 3) primary else plain,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(0.19f).clickable(onClick = onDay).padding(vertical = 2.dp)
+            )
             Text(
                 gainLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 color = if (sortKey == 2) primary else plain,
@@ -407,7 +426,7 @@ private fun SummaryCard(listed: List<Ipo>) {
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Gain % = CMP vs IPO price. Tap the “Gain %” header to sort by performance.",
+                "Gain vs IPO = CMP vs the IPO price. The small % under CMP is the last trading day’s change. Tap either header to sort.",
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )
         }
@@ -461,7 +480,7 @@ private fun IpoRow(i: Ipo, onFav: () -> Unit, onClick: () -> Unit) {
                 Text(i.name, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     "${Fmt.shortDate(i.listingDate)} · IPO ${Fmt.priceShort(i.issuePrice)}",
-                    fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
             }
@@ -470,10 +489,10 @@ private fun IpoRow(i: Ipo, onFav: () -> Unit, onClick: () -> Unit) {
             Text(Fmt.priceShort(i.listingPrice), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(Fmt.pct(i.listingGain), fontSize = 10.sp, color = gainColor(i.listingGain), maxLines = 1)
         }
-        Text(
-            Fmt.priceShort(i.cmp), fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.End,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(0.19f)
-        )
+        Column(Modifier.weight(0.19f), horizontalAlignment = Alignment.End) {
+            Text(Fmt.priceShort(i.cmp), fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (i.dayPct != null) Text(Fmt.pct(i.dayPct), fontSize = 10.sp, color = gainColor(i.dayPct), maxLines = 1)
+        }
         Box(Modifier.weight(0.22f), contentAlignment = Alignment.CenterEnd) { GainPill(i.cmpGain) }
     }
 }

@@ -55,6 +55,7 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
     init {
         Notifier.ensureChannel(app)
         if (store.dailyEnabled) Scheduler.apply(app, true, keepExisting = true)
+        syncAlerts()
     }
 
     /** Called when the app returns to the foreground (the background job may have updated the file). */
@@ -62,6 +63,17 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
         if (!refreshing) {
             ipos = store.load()
             lastRefresh = store.lastRefresh
+        }
+    }
+
+    private var alertsOn: Boolean? = null
+
+    /** Starts or stops the 15-minute background alert checks to match the saved alerts. */
+    private fun syncAlerts() {
+        val needed = ipos.any { it.hasAlert }
+        if (needed != alertsOn) {
+            alertsOn = needed
+            Scheduler.applyAlerts(getApplication<Application>(), needed)
         }
     }
 
@@ -74,6 +86,8 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
      * then every minute during market hours (Mon-Fri 9:15-15:30 IST). Stops when the app is hidden.
      */
     fun startAutoRefresh() {
+        AppState.visible = true
+        reload()   // the background check may have updated the saved prices and alerts
         loop?.cancel()
         loop = viewModelScope.launch {
             val age = System.currentTimeMillis() - lastAttempt
@@ -126,6 +140,7 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stopAutoRefresh() {
+        AppState.visible = false
         loop?.cancel()
         loop = null
     }
@@ -133,6 +148,7 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
     fun upsert(i: Ipo) {
         ipos = if (ipos.any { it.id == i.id }) ipos.map { if (it.id == i.id) i else it } else listOf(i) + ipos
         store.save(ipos)
+        syncAlerts()
     }
 
     fun toggleFavorite(id: String) {
@@ -143,12 +159,14 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(id: String) {
         ipos = ipos.filter { it.id != id }
         store.save(ipos)
+        syncAlerts()
         if (selectedId == id) selectedId = null
     }
 
     fun resetToSheet() {
         store.reset()
         ipos = store.seed()
+        syncAlerts()
         lastRefresh = 0L
         selectedId = null
         status = "Restored the original sheet data"
@@ -214,7 +232,8 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
                 ipos = ipos.map { cur ->
                     if (cur.id == id) cur.copy(
                         cmp = r.cmp, cmpDate = r.cmpDate, symbol = r.symbol, autoSymbol = r.autoSymbol,
-                        listingDate = r.listingDate, listingPrice = r.listingPrice, autoListed = r.autoListed
+                        listingDate = r.listingDate, listingPrice = r.listingPrice, autoListed = r.autoListed,
+                        dayPct = r.dayPct
                     ) else cur
                 }
             }
@@ -325,12 +344,12 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
         fun q(s: String) = "\"" + s.replace("\"", "\"\"") + "\""
         fun n(v: Double?) = if (v == null) "" else Fmt.plain(v)
         fun p(v: Double?) = if (v == null) "" else String.format(Locale.US, "%.2f", v * 100)
-        val sb = StringBuilder("Company,Type,Listing date,IPO price,Listing price,Listing gain %,CMP,CMP date,Gain at CMP %,Symbol,Watchlist,Buy price,Qty,P&L\n")
+        val sb = StringBuilder("Company,Type,Listing date,IPO price,Listing price,Listing gain %,CMP,CMP date,Day change %,Gain at CMP %,Symbol,Watchlist,Buy price,Qty,P&L\n")
         ipos.forEach { i ->
             sb.append(
                 listOf(
                     q(i.name), i.type, i.listingDate ?: "", n(i.issuePrice), n(i.listingPrice), p(i.listingGain),
-                    n(i.cmp), i.cmpDate ?: "", p(i.cmpGain), i.symbol, if (i.favorite) "yes" else "",
+                    n(i.cmp), i.cmpDate ?: "", p(i.dayPct), p(i.cmpGain), i.symbol, if (i.favorite) "yes" else "",
                     n(i.buyPrice), n(i.qty), n(i.pnl)
                 ).joinToString(",")
             ).append("\n")
@@ -357,10 +376,11 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
                 val text = withContext(Dispatchers.IO) {
                     getApplication<Application>().contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
                 }
-                val list = store.parse(text)
+                val list = store.fillSymbols(store.parse(text))
                 if (list.isEmpty()) throw IllegalArgumentException("empty")
                 ipos = list
                 store.save(list)
+                syncAlerts()
                 selectedId = null
                 status = "Restored ${list.size} IPOs from the backup"
             } catch (e: Exception) {

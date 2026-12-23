@@ -40,11 +40,21 @@ data class Ipo(
     val alertBelow: Double? = null,
     val firedAbove: Boolean = false,
     val firedBelow: Boolean = false,
-    val autoListed: Boolean = false    // listing date/price were detected automatically
+    val autoListed: Boolean = false,   // listing date/price were detected automatically
+    val dayPct: Double? = null         // change vs the previous close on cmpDate (0.05 = +5%)
 ) {
     val isListed: Boolean get() = listingPrice != null
     val listingGain: Double? get() = listingPrice?.let { if (issuePrice > 0) it / issuePrice - 1 else null }
     val cmpGain: Double? get() = cmp?.let { if (issuePrice > 0) it * shareFactor / issuePrice - 1 else null }
+
+    /** Change in rupees vs the previous close, or null if Yahoo gave no daily change. */
+    val dayChange: Double? get() {
+        val c = cmp
+        val d = dayPct
+        return if (c != null && d != null && d > -1) c - c / (1 + d) else null
+    }
+
+    val hasAlert: Boolean get() = alertAbove != null || alertBelow != null
 
     val hasHolding: Boolean get() = (buyPrice ?: 0.0) > 0 && (qty ?: 0.0) > 0
     val invested: Double? get() = if (hasHolding) (buyPrice ?: 0.0) * (qty ?: 0.0) else null
@@ -62,9 +72,9 @@ data class Ipo(
 }
 
 data class NewsItem(val title: String, val link: String, val source: String, val date: String)
-data class Quote(val price: Double, val date: LocalDate)
+data class Quote(val price: Double, val date: LocalDate, val dayPct: Double? = null)
 data class Candle(val date: LocalDate, val open: Double, val high: Double, val low: Double, val close: Double, val opened: Boolean = true)
-data class Chart(val candles: List<Candle>, val firstTradeDate: LocalDate?, val longName: String = "")
+data class Chart(val candles: List<Candle>, val firstTradeDate: LocalDate?, val longName: String = "", val dayPct: Double? = null)
 
 object Fmt {
     private val nf: NumberFormat = NumberFormat.getNumberInstance(Locale("en", "IN")).apply {
@@ -98,6 +108,14 @@ fun marketHoursNow(): Boolean {
     return !t.isBefore(LocalTime.of(9, 15)) && t.isBefore(LocalTime.of(15, 30))
 }
 
+/** Market hours plus 20 minutes, so the background alert check also sees the closing price. */
+fun alertHoursNow(): Boolean {
+    val now = ZonedDateTime.now(IST)
+    if (now.dayOfWeek == DayOfWeek.SATURDAY || now.dayOfWeek == DayOfWeek.SUNDAY) return false
+    val t = now.toLocalTime()
+    return !t.isBefore(LocalTime.of(9, 15)) && t.isBefore(LocalTime.of(15, 50))
+}
+
 /** Gain vs IPO price at fixed intervals after listing; null where that date is not reached yet. */
 fun milestoneGains(i: Ipo, candles: List<Candle>): List<Pair<String, Double?>> {
     val ld = parseDate(i.listingDate) ?: return emptyList()
@@ -105,7 +123,8 @@ fun milestoneGains(i: Ipo, candles: List<Candle>): List<Pair<String, Double?>> {
     return listOf("1 week" to 7L, "1 month" to 30L, "3 months" to 91L, "6 months" to 182L).map { (label, days) ->
         val target = ld.plusDays(days)
         val c = if (lastDate == null || target.isAfter(lastDate)) null
-        else candles.firstOrNull { !it.date.isBefore(target) }
+        // Yahoo sometimes returns only the latest day. Use a price only if it is within a week of the target.
+        else candles.firstOrNull { !it.date.isBefore(target) && !it.date.isAfter(target.plusDays(7)) }
         label to (if (c != null && i.issuePrice > 0) c.close * i.shareFactor / i.issuePrice - 1 else null)
     }
 }
