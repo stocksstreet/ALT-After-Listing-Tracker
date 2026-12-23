@@ -33,7 +33,7 @@ android {
         applicationId = "com.stocksstreet.alt"   // change to your live app's ID if you are updating it
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
+        versionCode = 3
         versionName = "1.0.0"
 
         buildConfigField("String", "AUTHOR", "\"Manoj Thoomannil\"")
