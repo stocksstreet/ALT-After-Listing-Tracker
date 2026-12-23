@@ -1,5 +1,33 @@
 [
 {
+"id": "w1",
+"name": "Sillverton Industries",
+"type": "Equity",
+"listingDate": "2026-12-23",
+"issuePrice": 72,
+"listingPrice": 71,
+"cmp": 72.65,
+"cmpDate": "2026-12-23",
+"shareFactor": 1,
+"note": "",
+"symbol": "SILLVERTON.NS",
+"autoSymbol": true
+},
+{
+"id": "w2",
+"name": "Svatantra Microfin",
+"type": "Equity",
+"listingDate": "2026-12-23",
+"issuePrice": 110,
+"listingPrice": 112,
+"cmp": 111.08,
+"cmpDate": "2026-12-23",
+"shareFactor": 1,
+"note": "",
+"symbol": "SVATANTRA.NS",
+"autoSymbol": true
+},
+{
 "id": "s1",
 "name": "Oravel Stays (OYO)",
 "type": "Equity",
@@ -10,8 +38,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PRISMOYO.NS",
+"autoSymbol": true
 },
 {
 "id": "s2",
@@ -24,8 +52,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ATOMBERG.NS",
+"autoSymbol": true
 },
 {
 "id": "s3",
@@ -38,8 +66,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "FIBE.NS",
+"autoSymbol": true
 },
 {
 "id": "s4",
@@ -52,8 +80,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "LALBABA.NS",
+"autoSymbol": true
 },
 {
 "id": "s5",
@@ -66,8 +94,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "VERITASFIN.NS",
+"autoSymbol": true
 },
 {
 "id": "s6",
@@ -80,8 +108,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "INCRDFIN.NS",
+"autoSymbol": true
 },
 {
 "id": "s7",
@@ -94,8 +122,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MEHTAHITEC.NS",
+"autoSymbol": true
 },
 {
 "id": "s8",
@@ -108,8 +136,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MILEGEARS.NS",
+"autoSymbol": true
 },
 {
 "id": "s9",
@@ -122,8 +150,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "GUJVICTORY.NS",
+"autoSymbol": true
 },
 {
 "id": "s10",
@@ -136,8 +164,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "TMCINDIA.NS",
+"autoSymbol": true
 },
 {
 "id": "s11",
@@ -150,8 +178,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "TRAVELPLUS.NS",
+"autoSymbol": true
 },
 {
 "id": "s12",
@@ -164,8 +192,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "INTEGRIS.NS",
+"autoSymbol": true
 },
 {
 "id": "s13",
@@ -178,8 +206,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ENCUBE.NS",
+"autoSymbol": true
 },
 {
 "id": "s14",
@@ -192,8 +220,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SWARA.NS",
+"autoSymbol": true
 },
 {
 "id": "s15",
@@ -206,8 +234,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MONOMARK.NS",
+"autoSymbol": true
 },
 {
 "id": "s16",
@@ -220,8 +248,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MATANGI.NS",
+"autoSymbol": true
 },
 {
 "id": "s17",
@@ -234,8 +262,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "FOODLINK.BO",
+"autoSymbol": true
 },
 {
 "id": "s18",
@@ -248,8 +276,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MAHACOAL.NS",
+"autoSymbol": true
 },
 {
 "id": "s19",
@@ -262,8 +290,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CRYSTALCP.NS",
+"autoSymbol": true
 },
 {
 "id": "s20",
@@ -276,8 +304,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "BCSSL.NS",
+"autoSymbol": true
 },
 {
 "id": "s21",
@@ -290,8 +318,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MKJEWELS.NS",
+"autoSymbol": true
 },
 {
 "id": "s22",
@@ -304,8 +332,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SFCTECH.BO",
+"autoSymbol": true
 },
 {
 "id": "s23",
@@ -318,8 +346,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "BLSPOLY.NS",
+"autoSymbol": true
 },
 {
 "id": "s24",
@@ -332,8 +360,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "EDELALTS.NS",
+"autoSymbol": true
 },
 {
 "id": "s25",
@@ -346,8 +374,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "JPL.NS",
+"autoSymbol": true
 },
 {
 "id": "s26",
@@ -360,8 +388,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PARASHLTH.NS",
+"autoSymbol": true
 },
 {
 "id": "s27",
@@ -374,8 +402,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ZETWERK.BO",
+"autoSymbol": true
 },
 {
 "id": "s28",
@@ -388,8 +416,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SMT.NS",
+"autoSymbol": true
 },
 {
 "id": "s29",
@@ -402,8 +430,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "BONFIG.BO",
+"autoSymbol": true
 },
 {
 "id": "s30",
@@ -416,8 +444,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "TONBO.NS",
+"autoSymbol": true
 },
 {
 "id": "s31",
@@ -430,8 +458,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "FUSIONCX.NS",
+"autoSymbol": true
 },
 {
 "id": "s32",
@@ -444,8 +472,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "HDFIRE.NS",
+"autoSymbol": true
 },
 {
 "id": "s33",
@@ -458,8 +486,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "VNL.NS",
+"autoSymbol": true
 },
 {
 "id": "s34",
@@ -472,8 +500,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "NITYAS.NS",
+"autoSymbol": true
 },
 {
 "id": "s35",
@@ -486,8 +514,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SRIT.NS",
+"autoSymbol": true
 },
 {
 "id": "s36",
@@ -500,8 +528,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SHAHINVEST.NS",
+"autoSymbol": true
 },
 {
 "id": "s37",
@@ -514,8 +542,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ORIENTCABL.NS",
+"autoSymbol": true
 },
 {
 "id": "s38",
@@ -528,8 +556,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "RUNWALENTR.NS",
+"autoSymbol": true
 },
 {
 "id": "s39",
@@ -542,8 +570,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "GERMAN.NS",
+"autoSymbol": true
 },
 {
 "id": "s40",
@@ -556,8 +584,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ACEVECTOR.NS",
+"autoSymbol": true
 },
 {
 "id": "s41",
@@ -570,8 +598,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MONEYVIEW.NS",
+"autoSymbol": true
 },
 {
 "id": "s42",
@@ -584,8 +612,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "AONESTEELS.NS",
+"autoSymbol": true
 },
 {
 "id": "s43",
@@ -598,8 +626,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SWASTIKAIN.NS",
+"autoSymbol": true
 },
 {
 "id": "s44",
@@ -612,8 +640,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ADROITIND.NS",
+"autoSymbol": true
 },
 {
 "id": "s45",
@@ -626,8 +654,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ELEVATE.NS",
+"autoSymbol": true
 },
 {
 "id": "s46",
@@ -640,8 +668,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ARMEE.NS",
+"autoSymbol": true
 },
 {
 "id": "s47",
@@ -654,8 +682,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "VARMORA.NS",
+"autoSymbol": true
 },
 {
 "id": "s48",
@@ -668,8 +696,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "NSE.BO",
+"autoSymbol": true
 },
 {
 "id": "s49",
@@ -682,8 +710,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SONA.NS",
+"autoSymbol": true
 },
 {
 "id": "s50",
@@ -696,8 +724,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "HEROMOTORS.NS",
+"autoSymbol": true
 },
 {
 "id": "s51",
@@ -710,8 +738,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SSRETAIL.NS",
+"autoSymbol": true
 },
 {
 "id": "s52",
@@ -724,8 +752,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "JSIPL.NS",
+"autoSymbol": true
 },
 {
 "id": "s53",
@@ -738,8 +766,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MANIKA.NS",
+"autoSymbol": true
 },
 {
 "id": "s54",
@@ -752,8 +780,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "VEEGALAND.NS",
+"autoSymbol": true
 },
 {
 "id": "s55",
@@ -766,8 +794,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "KARAMTARA.NS",
+"autoSymbol": true
 },
 {
 "id": "s56",
@@ -780,8 +808,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "LCCPROJECT.NS",
+"autoSymbol": true
 },
 {
 "id": "s57",
@@ -794,8 +822,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "STEAMHOUSE.NS",
+"autoSymbol": true
 },
 {
 "id": "s58",
@@ -808,8 +836,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MPIMANIPAL.NS",
+"autoSymbol": true
 },
 {
 "id": "s59",
@@ -822,8 +850,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ARCIL.NS",
+"autoSymbol": true
 },
 {
 "id": "s60",
@@ -836,8 +864,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "RENTOMOJO.NS",
+"autoSymbol": true
 },
 {
 "id": "s61",
@@ -850,8 +878,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "GLASSWALL.BO",
+"autoSymbol": true
 },
 {
 "id": "s62",
@@ -864,8 +892,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PRASOLCHEM.NS",
+"autoSymbol": true
 },
 {
 "id": "s63",
@@ -878,8 +906,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "KANOHAR.NS",
+"autoSymbol": true
 },
 {
 "id": "s64",
@@ -892,8 +920,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PRANAV.NS",
+"autoSymbol": true
 },
 {
 "id": "s65",
@@ -906,8 +934,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "DEEPA.NS",
+"autoSymbol": true
 },
 {
 "id": "s66",
@@ -920,8 +948,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MOMSBELIEF.NS",
+"autoSymbol": true
 },
 {
 "id": "s67",
@@ -934,8 +962,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PERNIASPOP.NS",
+"autoSymbol": true
 },
 {
 "id": "s68",
@@ -948,8 +976,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ESDS.NS",
+"autoSymbol": true
 },
 {
 "id": "s69",
@@ -962,8 +990,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PRIORITY.NS",
+"autoSymbol": true
 },
 {
 "id": "s70",
@@ -976,8 +1004,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "LUMINO.NS",
+"autoSymbol": true
 },
 {
 "id": "s71",
@@ -990,8 +1018,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ANNU.NS",
+"autoSymbol": true
 },
 {
 "id": "s72",
@@ -1004,8 +1032,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "HTEL.NS",
+"autoSymbol": true
 },
 {
 "id": "s73",
@@ -1018,8 +1046,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SYMBIOTEC.NS",
+"autoSymbol": true
 },
 {
 "id": "s74",
@@ -1032,8 +1060,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SKYWAYS.NS",
+"autoSymbol": true
 },
 {
 "id": "s75",
@@ -1046,8 +1074,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "AUGMONT.NS",
+"autoSymbol": true
 },
 {
 "id": "s76",
@@ -1060,8 +1088,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "TEMPSENS.BO",
+"autoSymbol": true
 },
 {
 "id": "s77",
@@ -1074,8 +1102,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "GAJA.BO",
+"autoSymbol": true
 },
 {
 "id": "s78",
@@ -1088,8 +1116,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SUNSHINE.NS",
+"autoSymbol": true
 },
 {
 "id": "s79",
@@ -1102,8 +1130,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SHANKESH.NS",
+"autoSymbol": true
 },
 {
 "id": "s80",
@@ -1116,8 +1144,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "HORIZONIND.BO",
+"autoSymbol": true
 },
 {
 "id": "s81",
@@ -1130,8 +1158,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "LALITHAA.NS",
+"autoSymbol": true
 },
 {
 "id": "s82",
@@ -1144,8 +1172,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "BLEL.NS",
+"autoSymbol": true
 },
 {
 "id": "s83",
@@ -1158,8 +1186,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SHIPROCKET.NS",
+"autoSymbol": true
 },
 {
 "id": "s84",
@@ -1172,8 +1200,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MILKYMIST.NS",
+"autoSymbol": true
 },
 {
 "id": "s85",
@@ -1186,8 +1214,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MOLBIO.NS",
+"autoSymbol": true
 },
 {
 "id": "s86",
@@ -1200,8 +1228,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "DHOOTTRANS.NS",
+"autoSymbol": true
 },
 {
 "id": "s87",
@@ -1214,8 +1242,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "LEAPIND.NS",
+"autoSymbol": true
 },
 {
 "id": "s88",
@@ -1228,8 +1256,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "TECHNOCRAF.NS",
+"autoSymbol": true
 },
 {
 "id": "s89",
@@ -1242,8 +1270,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ARDEE.NS",
+"autoSymbol": true
 },
 {
 "id": "s90",
@@ -1256,8 +1284,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MVELECTRO.NS",
+"autoSymbol": true
 },
 {
 "id": "s91",
@@ -1270,8 +1298,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "JNPR.NS",
+"autoSymbol": true
 },
 {
 "id": "s92",
@@ -1284,8 +1312,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "MANIPALHOS.BO",
+"autoSymbol": true
 },
 {
 "id": "s93",
@@ -1297,9 +1325,9 @@
 "cmp": null,
 "cmpDate": null,
 "shareFactor": 1,
-"note": "CMP not found",
-"symbol": "",
-"autoSymbol": false
+"note": "",
+"symbol": "CUBEINVIT-IV.NS",
+"autoSymbol": true
 },
 {
 "id": "s94",
@@ -1312,8 +1340,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "INDOMIM.NS",
+"autoSymbol": true
 },
 {
 "id": "s95",
@@ -1326,8 +1354,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "LCL.NS",
+"autoSymbol": true
 },
 {
 "id": "s96",
@@ -1340,8 +1368,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "XTRANET.NS",
+"autoSymbol": true
 },
 {
 "id": "s97",
@@ -1354,8 +1382,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CMLL.NS",
+"autoSymbol": true
 },
 {
 "id": "s98",
@@ -1368,8 +1396,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "ALPINETEX.NS",
+"autoSymbol": true
 },
 {
 "id": "s99",
@@ -1382,8 +1410,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SBIFUNDS.NS",
+"autoSymbol": true
 },
 {
 "id": "s100",
@@ -1396,8 +1424,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "LASERPOWER.NS",
+"autoSymbol": true
 },
 {
 "id": "s101",
@@ -1410,8 +1438,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "KUSUMGAR.NS",
+"autoSymbol": true
 },
 {
 "id": "s102",
@@ -1424,8 +1452,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "KNACK.NS",
+"autoSymbol": true
 },
 {
 "id": "s103",
@@ -1438,8 +1466,8 @@
 "cmpDate": null,
 "shareFactor": 2,
 "note": "1:1 bonus (Sep 2026); gain adjusted",
-"symbol": "",
-"autoSymbol": false
+"symbol": "AASTHA.NS",
+"autoSymbol": true
 },
 {
 "id": "s104",
@@ -1452,8 +1480,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CSM.NS",
+"autoSymbol": true
 },
 {
 "id": "s105",
@@ -1466,8 +1494,8 @@
 "cmpDate": null,
 "shareFactor": 10,
 "note": "10-to-1 split (Aug 2026); gain adjusted",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CORDELIA.NS",
+"autoSymbol": true
 },
 {
 "id": "s106",
@@ -1480,8 +1508,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "RAMBHAJO.NS",
+"autoSymbol": true
 },
 {
 "id": "s107",
@@ -1494,8 +1522,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "TURTLEMINT.BO",
+"autoSymbol": true
 },
 {
 "id": "s108",
@@ -1508,8 +1536,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "HEXAGON.NS",
+"autoSymbol": true
 },
 {
 "id": "s109",
@@ -1522,8 +1550,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CMRGREEN.NS",
+"autoSymbol": true
 },
 {
 "id": "s110",
@@ -1536,8 +1564,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "IPO Ji shows 14 May; IPO Guru 15 May",
-"symbol": "",
-"autoSymbol": false
+"symbol": "BAGMANE-RR.NS",
+"autoSymbol": true
 },
 {
 "id": "s111",
@@ -1550,8 +1578,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "KISSHT.NS",
+"autoSymbol": true
 },
 {
 "id": "s112",
@@ -1564,8 +1592,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CITIUSINVT-IV.NS",
+"autoSymbol": true
 },
 {
 "id": "s113",
@@ -1578,8 +1606,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "SM REIT, BSE only",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PSCELESTIA.BO",
+"autoSymbol": true
 },
 {
 "id": "s114",
@@ -1592,8 +1620,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "OMPOWER.NS",
+"autoSymbol": true
 },
 {
 "id": "s115",
@@ -1606,8 +1634,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SAIPARENT.NS",
+"autoSymbol": true
 },
 {
 "id": "s116",
@@ -1620,8 +1648,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "POWERICA.NS",
+"autoSymbol": true
 },
 {
 "id": "s117",
@@ -1634,8 +1662,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "AEROPLANE.BO",
+"autoSymbol": true
 },
 {
 "id": "s118",
@@ -1648,8 +1676,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CMPDI.NS",
+"autoSymbol": true
 },
 {
 "id": "s119",
@@ -1662,8 +1690,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "RIIT-IV.NS",
+"autoSymbol": true
 },
 {
 "id": "s120",
@@ -1676,8 +1704,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "GSPCROP.NS",
+"autoSymbol": true
 },
 {
 "id": "s121",
@@ -1690,8 +1718,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "Sources differ: IPO Ji band ₹494–519, IPO Guru issue price ₹548",
-"symbol": "",
-"autoSymbol": false
+"symbol": "INNOVISION.NS",
+"autoSymbol": true
 },
 {
 "id": "s122",
@@ -1704,8 +1732,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "RSL.NS",
+"autoSymbol": true
 },
 {
 "id": "s123",
@@ -1718,8 +1746,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SEDEMAC.NS",
+"autoSymbol": true
 },
 {
 "id": "s124",
@@ -1732,8 +1760,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "OMNI.NS",
+"autoSymbol": true
 },
 {
 "id": "s125",
@@ -1746,8 +1774,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "PNGSREVA.BO",
+"autoSymbol": true
 },
 {
 "id": "s126",
@@ -1760,8 +1788,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SRTL.NS",
+"autoSymbol": true
 },
 {
 "id": "s127",
@@ -1774,8 +1802,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "CLEANMAX.BO",
+"autoSymbol": true
 },
 {
 "id": "s128",
@@ -1788,8 +1816,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "GAUDIUMIVF.NS",
+"autoSymbol": true
 },
 {
 "id": "s129",
@@ -1802,8 +1830,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "AYE.NS",
+"autoSymbol": true
 },
 {
 "id": "s130",
@@ -1816,8 +1844,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "FRACTAL.NS",
+"autoSymbol": true
 },
 {
 "id": "s131",
@@ -1830,8 +1858,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "SHADOWFAX.NS",
+"autoSymbol": true
 },
 {
 "id": "s132",
@@ -1844,8 +1872,8 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "AMAGI.NS",
+"autoSymbol": true
 },
 {
 "id": "s133",
@@ -1858,7 +1886,7 @@
 "cmpDate": null,
 "shareFactor": 1,
 "note": "",
-"symbol": "",
-"autoSymbol": false
+"symbol": "BHARATCOAL.NS",
+"autoSymbol": true
 }
 ]
