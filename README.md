@@ -8,7 +8,7 @@ An Android app to track the post-listing performance of mainboard IPOs listed fr
 
 **IPO list**
 - Preloaded with mainboard IPOs listed from January 2026 (latest listing first).
-- Listing date, IPO price, listing price, listing gain, current price (CMP), gain at CMP and a price chart since listing.
+- Listing date, IPO price, listing price, listing gain, current price (CMP), gain at CMP and 52 week high/low.
 - Sort by **Gain %**, and filter by Watchlist, In profit, Below IPO price, Equity, InvIT or REIT.
 - **Financials** button (opens Screener.in) and latest news headlines (Google News) for each company.
 - **Add IPOs yourself:** add an upcoming IPO with its name, IPO price and expected date. The app detects when it starts trading and moves it to Listed with the listing date and price. Please verify those values.
