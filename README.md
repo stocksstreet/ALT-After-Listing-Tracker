@@ -9,14 +9,14 @@ An Android app to track the post-listing performance of mainboard IPOs listed fr
 **IPO list**
 - Preloaded with mainboard IPOs listed from January 2026 (latest listing first).
 - Listing date, IPO price, listing price, listing gain, current price (CMP), gain at CMP and 52 week high/low.
-- Sort by **Gain %**, and filter by Watchlist, In profit, Below IPO price, Equity, InvIT or REIT.
+- Sort by **Gain vs IPO** or by the day's change, and filter by Watchlist, In profit, Below IPO price, Equity, InvIT or REIT.
 - **Financials** button (opens Screener.in) and latest news headlines (Google News) for each company.
 - **Add IPOs yourself:** add an upcoming IPO with its name, IPO price and expected date. The app detects when it starts trading and moves it to Listed with the listing date and price. Please verify those values.
 - Anchor lock-in dates (experimental, approximate estimates).
 
 **Portfolio and alerts**
 - Enter your buy price and quantity to see your profit or loss, based on the latest available price.
-- Price alerts when a stock goes above or below a price you set.
+- Price alerts when a stock goes above or below a price you set: checked every minute while the app is open, and about every 15 minutes in market hours when it is closed.
 - Optional daily closing-price update with a summary notification.
 - Share a performance card, back up and restore your data, and export your list to a spreadsheet (CSV).
 
@@ -26,17 +26,18 @@ An Android app to track the post-listing performance of mainboard IPOs listed fr
 - Light, dark or system theme.
 
 ## Screenshots
-<img width="200" alt="Add-ipo" src="add-ipo.jpg" />
-<img width="200" alt="Watchlist" src="watchlist.jpg" />
-<img width="200" alt="perf-afterlisting" src="high-low.jpg" />
-<img width="200" alt="Below-ipoprice" src="below-ipo-price.jpg" />
-<img width="200" alt="Anchorlock" src="company-page.jpg" />
-<img width="200" alt="Add-scrip" src="holdings.jpg" />
-<img width="200" alt="About-the-app" src="about.jpg" />
+<img width="200" alt="Listed IPOs with daily change and gain vs IPO" src="home-list.jpg" />
+<img width="200" alt="Price alerts and 52-week high and low" src="price-alerts.jpg" />
+<img width="200" alt="Performance after listing" src="perf-afterlisting.jpg" />
+<img width="200" alt="Add an IPO" src="Add-ipo.jpg" />
+<img width="200" alt="Enter your holding and alerts" src="Add-scrip.jpg" />
 
+Price alert notification:
+
+<img width="400" alt="Price alert notification" src="alert-notification.jpg" />
 
 ## Download and install
-1. Download `ALT-AfterListingTracker-v1.0.0.apk` from the [Releases](../../releases) page. Requires Android 8.0 or later.
+1. Download `ALT-AfterListingTracker-v1.0.1.apk` from the [Releases](../../releases) page. Requires Android 8.0 or later.
 2. Tap the file and allow **Install unknown apps** for your browser or file manager if asked. If Play Protect warns about an unknown app, choose **Install anyway**.
 
 
