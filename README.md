@@ -16,7 +16,7 @@ An Android app to track the post-listing performance of mainboard IPOs listed fr
 
 **Portfolio and alerts**
 - Enter your buy price and quantity to see your profit or loss, based on the latest available price.
-- Price alerts when a stock goes above or below a price you set: checked every minute while the app is open, and about every 15 minutes in market hours when it is closed.
+- Price alerts (experimental) when a stock goes above or below a price you set. Checked every minute while the app is open, and about every 15 minutes in market hours when it is closed. Alerts can be late or missed, so     don't rely on them for trading decisions.
 - Optional daily closing-price update with a summary notification.
 - Share a performance card, back up and restore your data, and export your list to a spreadsheet (CSV).
 
