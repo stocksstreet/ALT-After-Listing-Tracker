@@ -63,8 +63,8 @@ data class Ipo(
 
 data class NewsItem(val title: String, val link: String, val source: String, val date: String)
 data class Quote(val price: Double, val date: LocalDate)
-data class Candle(val date: LocalDate, val open: Double, val high: Double, val low: Double, val close: Double)
-data class Chart(val candles: List<Candle>, val firstTradeDate: LocalDate?)
+data class Candle(val date: LocalDate, val open: Double, val high: Double, val low: Double, val close: Double, val opened: Boolean = true)
+data class Chart(val candles: List<Candle>, val firstTradeDate: LocalDate?, val longName: String = "")
 
 object Fmt {
     private val nf: NumberFormat = NumberFormat.getNumberInstance(Locale("en", "IN")).apply {

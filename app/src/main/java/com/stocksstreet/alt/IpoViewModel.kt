@@ -12,6 +12,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.util.Locale
 
 class IpoViewModel(app: Application) : AndroidViewModel(app) {
@@ -80,11 +81,46 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
             if (age > staleAfter) refreshAll(silent = true)
             while (true) {
                 delay(15_000L)
+                checkDueListings()
                 // 1 minute normally; backs off (2, 3, 4, 5 min) if prices keep failing, e.g. rate limiting.
                 val every = 60_000L * (1 + failStreak.coerceAtMost(4))
                 if (marketHoursNow() && !refreshing && System.currentTimeMillis() - lastAttempt >= every) {
                     refreshAll(silent = true)
                 }
+            }
+        }
+    }
+
+    private var lastListingCheck = 0L
+    private var checkingListings = false
+
+    /**
+     * Upcoming IPOs whose expected listing date has arrived are checked every 30 seconds in market
+     * hours, separately from the full price refresh, so a new listing shows up quickly.
+     */
+    private fun checkDueListings() {
+        if (checkingListings || refreshing || !marketHoursNow()) return
+        if (System.currentTimeMillis() - lastListingCheck < 30_000L) return
+        val today = LocalDate.now(IST)
+        val due = ipos.filter { i ->
+            val d = parseDate(i.listingDate)
+            !i.isListed && d != null && !d.isAfter(today) && d.isAfter(today.minusDays(7))
+        }
+        if (due.isEmpty()) return
+        lastListingCheck = System.currentTimeMillis()
+        checkingListings = true
+        viewModelScope.launch {
+            try {
+                val res = Refresher.run(due)
+                if (res.isNotEmpty()) {
+                    // Skip anything edited, deleted or already moved while the check was running.
+                    val fresh = res.filter { (id, _) -> ipos.any { it.id == id && !it.isListed } }
+                    ipos = Refresher.merge(ipos, fresh)
+                    store.save(ipos)
+                    if (fresh.isNotEmpty()) status = "Now listed: " + fresh.values.joinToString { it.name } + ". Check the details."
+                }
+            } finally {
+                checkingListings = false
             }
         }
     }
@@ -172,7 +208,8 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             refreshing = true
             progress = "Updating…"
-            val r = withContext(Dispatchers.IO) { if (i.isListed) Quotes.refresh(i) else Quotes.detectListing(i) }
+            val check = if (i.isListed) null else withContext(Dispatchers.IO) { Quotes.checkListing(i) }
+            val r = if (i.isListed) withContext(Dispatchers.IO) { Quotes.refresh(i) } else check?.ipo
             if (r != null) {
                 ipos = ipos.map { cur ->
                     if (cur.id == id) cur.copy(
@@ -183,7 +220,10 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
             }
             status = when {
                 r == null && i.isListed -> "Couldn't get a price. Use Edit to set the symbol (e.g. NAME.NS)."
-                r == null -> "Not listed yet, or the stock isn't available on Yahoo yet."
+                check?.result == ListingCheck.NO_SYMBOL ->
+                    "Couldn't find this company on Yahoo. Check the spelling, or use Edit to set the NSE symbol (e.g. NAME.NS)."
+                check?.result == ListingCheck.NETWORK -> "Couldn't reach Yahoo. Check your internet and try again."
+                r == null -> "No trades yet for this stock. If it has listed, check the symbol and expected date in Edit."
                 !i.isListed -> "Detected as listed. Moved to the Listed tab."
                 else -> "Price updated"
             }

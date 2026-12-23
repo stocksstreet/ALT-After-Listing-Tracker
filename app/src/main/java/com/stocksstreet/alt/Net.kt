@@ -71,11 +71,13 @@ object Yahoo {
             val h = highs?.num(k, c) ?: c
             val l = lows?.num(k, c) ?: c
             val date = Instant.ofEpochSecond(ts.getLong(k)).atZone(IST).toLocalDate()
-            out.add(Candle(date, o, h, l, c))
+            out.add(Candle(date, o, h, l, c, opened = opens != null && k < opens.length() && !opens.isNull(k)))
         }
-        val ftd = r.optJSONObject("meta")?.optLong("firstTradeDate", 0L) ?: 0L
+        val meta = r.optJSONObject("meta")
+        val ftd = meta?.optLong("firstTradeDate", 0L) ?: 0L
         val first = if (ftd > 0) Instant.ofEpochSecond(ftd).atZone(IST).toLocalDate() else null
-        return Chart(out, first)
+        val longName = if (meta == null || meta.isNull("longName")) "" else meta.optString("longName", "")
+        return Chart(out, first, longName)
     }
 
     /** 52-week low/high (for stocks listed under a year ago this equals "since listing"). */
@@ -119,23 +121,47 @@ object Yahoo {
         return Quote(last.close, last.date)
     }
 
-    fun findSymbol(name: String): String? {
+    /** Indian (.NS/.BO) symbols Yahoo returns for a search text, NSE first. */
+    private fun search(q: String): List<String> {
+        val url = "https://query2.finance.yahoo.com/v1/finance/search?q=${enc(q)}&quotesCount=8&newsCount=0&lang=en-IN&region=IN"
+        val arr = JSONObject(Net.get(url)).optJSONArray("quotes") ?: return emptyList()
+        val syms = (0 until arr.length()).map { arr.getJSONObject(it).optString("symbol", "") }
+        return syms.filter { it.endsWith(".NS") } + syms.filter { it.endsWith(".BO") }
+    }
+
+    private fun queries(name: String): List<String> {
         val inside = name.substringAfter("(", "").substringBefore(")").trim()
-        val queries = listOf(baseName(name), inside).filter { it.isNotBlank() }.distinct()
-        for (q in queries) {
-            val url = "https://query2.finance.yahoo.com/v1/finance/search?q=${enc(q)}&quotesCount=8&newsCount=0&lang=en-IN&region=IN"
-            val arr = JSONObject(Net.get(url)).optJSONArray("quotes") ?: continue
-            var bse: String? = null
-            for (k in 0 until arr.length()) {
-                val sym = arr.getJSONObject(k).optString("symbol", "")
-                if (sym.endsWith(".NS")) return sym
-                if (sym.endsWith(".BO") && bse == null) bse = sym
-            }
-            if (bse != null) return bse
-        }
+        return listOf(baseName(name), inside).filter { it.isNotBlank() }.distinct()
+    }
+
+    fun findSymbol(name: String): String? {
+        for (q in queries(name)) search(q).firstOrNull()?.let { return it }
         return null
     }
+
+    /**
+     * Possible symbols for a stock listing about now. On listing day Yahoo often knows only the
+     * ticker and not the company name, so the name without "Limited" and its first word are tried
+     * too. These are guesses: the caller must check each one.
+     */
+    fun findNewListingSymbols(name: String): List<String> {
+        val short = baseName(name).replace(Regex("(?i)[\\s,]+(limited|ltd)\\.?$"), "").trim()
+        val first = firstWord(name).takeIf { it.length >= 4 } ?: ""
+        val out = LinkedHashSet<String>()
+        for (q in (queries(name) + short + first).filter { it.isNotBlank() }.distinctBy { it.lowercase() }) {
+            out.addAll(search(q))
+        }
+        return out.toList()
+    }
 }
+
+/** First word of a company name in lower case, letters and digits only. */
+fun firstWord(name: String): String =
+    baseName(name).split(' ', '-', '.', ',').map { w -> w.lowercase().filter { it.isLetterOrDigit() } }
+        .firstOrNull { it.isNotEmpty() && it != "the" } ?: ""
+
+enum class ListingCheck { LISTED, NO_SYMBOL, NOT_TRADING, NETWORK }
+class Detection(val result: ListingCheck, val ipo: Ipo? = null)
 
 object Quotes {
     /** For listed IPOs: returns an updated copy with a fresh CMP, or null if nothing could be fetched. */
@@ -163,38 +189,62 @@ object Quotes {
      * day is on/after the expected listing date (minus 3 days) and not in the future, the listing
      * date, listing price (day-1 open) and CMP are filled in and the IPO moves to Listed.
      */
-    fun detectListing(i: Ipo): Ipo? {
-        try {
-            var sym = i.symbol
-            var auto = i.autoSymbol
-            if (sym.isBlank()) {
-                sym = Yahoo.findSymbol(i.name) ?: return null
-                auto = true
+    fun detectListing(i: Ipo): Ipo? = checkListing(i).ipo
+
+    /** Same check, but also says why nothing was found. */
+    fun checkListing(i: Ipo): Detection {
+        val typed = i.symbol.trim()
+        val byUser = typed.isNotBlank() && !i.autoSymbol
+        val candidates = try {
+            when {
+                typed.isBlank() -> Yahoo.findNewListingSymbols(i.name)
+                typed.endsWith(".NS") -> listOf(typed, typed.removeSuffix(".NS") + ".BO")
+                typed.endsWith(".BO") -> listOf(typed)
+                else -> listOf("$typed.NS", "$typed.BO")
             }
-            val chart = Yahoo.fetchChart(sym, "6mo") ?: return null
-            val candles = chart.candles
-            if (candles.isEmpty()) return null
-            val today = java.time.LocalDate.now(IST)
-            val firstDay: LocalDate = chart.firstTradeDate
-                ?: candles.first().date.takeIf { it.isAfter(today.minusDays(170)) }
-                ?: return null
-            val expected = parseDate(i.listingDate)
-            val earliest = (expected ?: today.minusDays(60)).minusDays(3)
-            if (firstDay.isBefore(earliest) || firstDay.isAfter(today)) return null
-            val day1 = candles.firstOrNull { it.date == firstDay } ?: return null
-            val last = candles.last()
-            if (i.issuePrice > 0) {
-                val ratio = day1.open * i.shareFactor / i.issuePrice
-                if (ratio < 0.2 || ratio > 6) return null
-            }
-            return i.copy(
-                symbol = sym, autoSymbol = auto,
-                listingDate = firstDay.toString(), listingPrice = day1.open,
-                cmp = last.close, cmpDate = last.date.toString(), autoListed = true
-            )
         } catch (e: Exception) {
-            return null
+            return Detection(ListingCheck.NETWORK)
         }
+        if (candidates.isEmpty()) return Detection(ListingCheck.NO_SYMBOL)
+        var networkFailed = false
+        for (sym in candidates) {
+            val chart = try {
+                Yahoo.fetchChart(sym, "6mo")
+            } catch (e: Exception) {
+                // HTTP 404 just means Yahoo has no such symbol (yet).
+                if (e.message != "HTTP 404") networkFailed = true
+                null
+            } ?: continue
+            // A guessed symbol must belong to a company whose name starts with the same word.
+            if (!byUser && chart.longName.isNotBlank() && firstWord(chart.longName) != firstWord(i.name)) continue
+            val hit = listedCopy(i, sym, !byUser, chart)
+            if (hit != null) return Detection(ListingCheck.LISTED, hit)
+        }
+        return Detection(if (networkFailed) ListingCheck.NETWORK else ListingCheck.NOT_TRADING)
+    }
+
+    private fun listedCopy(i: Ipo, sym: String, auto: Boolean, chart: Chart): Ipo? {
+        val candles = chart.candles
+        if (candles.isEmpty()) return null
+        val today = LocalDate.now(IST)
+        val firstDay: LocalDate = chart.firstTradeDate
+            ?: candles.first().date.takeIf { it.isAfter(today.minusDays(170)) }
+            ?: return null
+        val expected = parseDate(i.listingDate)
+        val earliest = (expected ?: today.minusDays(60)).minusDays(3)
+        if (firstDay.isBefore(earliest) || firstDay.isAfter(today)) return null
+        // No opening price yet means trading has not started.
+        val day1 = candles.firstOrNull { it.date == firstDay && it.opened } ?: return null
+        val last = candles.last()
+        if (i.issuePrice > 0) {
+            val ratio = day1.open * i.shareFactor / i.issuePrice
+            if (ratio < 0.2 || ratio > 6) return null
+        }
+        return i.copy(
+            symbol = sym, autoSymbol = auto,
+            listingDate = firstDay.toString(), listingPrice = day1.open,
+            cmp = last.close, cmpDate = last.date.toString(), autoListed = true
+        )
     }
 }
 
