@@ -509,7 +509,7 @@ private fun UpcomingRow(i: Ipo, onClick: () -> Unit) {
                 "${i.type} · Expected listing ${Fmt.date(i.listingDate)}",
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
-            Text("Waiting for listing · checked on every refresh", fontSize = 11.sp, color = Amber)
+            Text(upcomingHint(i), fontSize = 11.sp, color = if (i.symbol.isBlank()) Amber else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(Fmt.priceShort(i.issuePrice), fontWeight = FontWeight.Bold)

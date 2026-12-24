@@ -112,13 +112,29 @@ object Alerts {
 }
 
 object Refresher {
-    /** Refreshes prices of listed IPOs and checks whether not-yet-listed IPOs have started trading. */
+    /**
+     * Refreshes prices of listed IPOs and checks whether not-yet-listed IPOs have started trading.
+     * Listed IPOs are fetched 20 per request; whatever a batch misses is fetched one by one.
+     */
     suspend fun run(list: List<Ipo>, onProgress: (Int, Int) -> Unit = { _, _ -> }): Map<String, Ipo> {
         val results = ConcurrentHashMap<String, Ipo>()
         val done = AtomicInteger(0)
         val sem = Semaphore(4)
+        val batchable = list.filter { it.isListed && it.symbol.isNotBlank() }
+        if (batchable.size > 1) coroutineScope {
+            batchable.chunked(Yahoo.BATCH).map { part ->
+                async(Dispatchers.IO) {
+                    sem.withPermit {
+                        val got = Quotes.refreshBatch(part)
+                        results.putAll(got)
+                        onProgress(done.addAndGet(got.size), list.size)
+                    }
+                }
+            }.awaitAll()
+        }
+        val rest = list.filter { !results.containsKey(it.id) }
         coroutineScope {
-            list.map { t ->
+            rest.map { t ->
                 async(Dispatchers.IO) {
                     sem.withPermit {
                         val r = if (t.isListed) Quotes.refresh(t) else Quotes.detectListing(t)

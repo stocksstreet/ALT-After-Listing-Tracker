@@ -157,8 +157,10 @@ fun DetailScreen(vm: IpoViewModel, i: Ipo, snack: SnackbarHostState, requestNoti
                     Column(Modifier.padding(16.dp)) {
                         Text("Waiting for listing", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Spacer(Modifier.height(4.dp))
+                        Text(upcomingHint(i), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            "On every refresh the app checks whether this stock has started trading. When it has, the listing date, listing price and CMP are filled in automatically and it moves to the Listed tab.",
+                            "While the app is open, it checks whether this stock has started trading. When it has, the listing date, listing price and CMP are filled in and it moves to the Listed tab. The NSE symbol can differ from the company name: Carlsberg India is CARLINDIA.",
                             fontSize = 12.sp, color = onSurfaceSoft
                         )
                     }
@@ -279,6 +281,10 @@ fun DetailScreen(vm: IpoViewModel, i: Ipo, snack: SnackbarHostState, requestNoti
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { uri.openUri(finUrl) }, modifier = Modifier.weight(1f)) { Text("Financials") }
                 Button(onClick = { uri.openUri(newsUrl) }, modifier = Modifier.weight(1f)) { Text("News") }
+            }
+            if (i.isListed && i.symbol.isNotBlank()) {
+                OutlinedButton(onClick = { uri.openUri("$finUrl#chart") }, modifier = Modifier.fillMaxWidth()) { Text("Delivery % (end of day)") }
+                Text("Opens the Screener.in chart. Tap a past day on the chart to see its delivery % (DEL). No DEL shown? The stock may be in the trade-for-trade segment, where all trades are delivery.", fontSize = 11.sp, color = onSurfaceSoft)
             }
             OutlinedButton(onClick = { vm.refreshOne(i.id) }, enabled = !vm.refreshing, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Refresh, contentDescription = null)
@@ -413,8 +419,8 @@ fun IpoFormDialog(
                 )
                 OutlinedTextField(cmp, { cmp = it }, label = { Text("CMP ₹ (optional, manual)") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(
-                    symbol, { symbol = it }, label = { Text("Price symbol (optional)") },
-                    supportingText = { Text("e.g. TCS.NS or 543320.BO. Leave blank to auto-match.") },
+                    symbol, { symbol = it }, label = { Text(if (listing.isBlank()) "NSE symbol (recommended)" else "Price symbol (optional)") },
+                    supportingText = { Text("e.g. CARLINDIA.NS, or 543320.BO for BSE. If blank, the app searches by name, which can fail on listing day.") },
                     singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(factor, { factor = it }, label = { Text("Split/bonus factor (1 = none)") }, singleLine = true, keyboardOptions = dec, modifier = Modifier.fillMaxWidth())
@@ -454,7 +460,7 @@ fun IpoFormDialog(
                     else -> null
                 }
                 if (error == null) {
-                    val sym = symbol.trim().uppercase()
+                    val sym = cleanSymbol(symbol)
                     val alertsChanged = ab != initial?.alertAbove || bl != initial?.alertBelow
                     if (ab != null || bl != null) onNeedNotif()
                     onSave(

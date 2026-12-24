@@ -108,6 +108,28 @@ fun marketHoursNow(): Boolean {
     return !t.isBefore(LocalTime.of(9, 15)) && t.isBefore(LocalTime.of(15, 30))
 }
 
+/** Tidies a typed symbol: "carlindia" becomes "CARLINDIA.NS" and a BSE number "545077" becomes "545077.BO". */
+fun cleanSymbol(typed: String): String {
+    val s = typed.trim().uppercase()
+    return when {
+        s.isEmpty() || s.endsWith(".NS") || s.endsWith(".BO") -> s
+        s.all { it.isDigit() } -> "$s.BO"
+        else -> "$s.NS"
+    }
+}
+
+/** What an upcoming IPO needs from the user. Mainboard stocks start trading at 10:00 IST on listing day. */
+fun upcomingHint(i: Ipo, now: ZonedDateTime = ZonedDateTime.now(IST)): String {
+    val day = parseDate(i.listingDate)
+    val due = day != null && !now.isBefore(day.atTime(10, 5).atZone(IST))
+    return when {
+        due && i.symbol.isBlank() -> "Not detected yet. Tap Edit and add the exact NSE symbol."
+        due -> "Not detected yet. Check the symbol ${i.symbol} and the expected date."
+        i.symbol.isBlank() -> "Add the NSE symbol so it is detected on listing day."
+        else -> "Waiting for listing · ${i.symbol}"
+    }
+}
+
 /** Market hours plus 20 minutes, so the background alert check also sees the closing price. */
 fun alertHoursNow(): Boolean {
     val now = ZonedDateTime.now(IST)

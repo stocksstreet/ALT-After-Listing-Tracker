@@ -27,14 +27,14 @@ val hasSigning = signingValue("storeFile", "KEYSTORE_FILE") != null
 
 android {
     namespace = "com.stocksstreet.alt"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.stocksstreet.alt"   // change to your live app's ID if you are updating it
         minSdk = 26
-        targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.1"
+        targetSdk = 36
+        versionCode = 5
+        versionName = "1.0.2"
 
         buildConfigField("String", "AUTHOR", "\"Manoj Thoomannil\"")
     }

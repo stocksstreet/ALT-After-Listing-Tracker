@@ -48,7 +48,7 @@ class IpoStore(private val ctx: Context) {
         if (listVersion >= LIST_VERSION) return list
         val filled = fillSymbols(list)
         val added = seed().filter { n ->
-            n.id in NEW_IDS && filled.none { it.id == n.id || it.symbol == n.symbol || firstWord(it.name) == firstWord(n.name) }
+            (ADDED_IN[n.id] ?: 0) > listVersion && filled.none { it.id == n.id || it.symbol == n.symbol || firstWord(it.name) == firstWord(n.name) }
         }
         val out = added + filled
         save(out)
@@ -57,8 +57,9 @@ class IpoStore(private val ctx: Context) {
     }
 
     private companion object {
-        const val LIST_VERSION = 2
-        val NEW_IDS = setOf("w1", "w2")   // built-in IPOs added in list version 2 (app 1.0.1)
+        const val LIST_VERSION = 3
+        // Built-in IPOs added later, with the list version that brought them (2 = app 1.0.1, 3 = app 1.0.2).
+        val ADDED_IN = mapOf("w1" to 2, "w2" to 2, "w3" to 3, "w4" to 3, "w5" to 3, "w6" to 3)
     }
 
     fun seed(): List<Ipo> =

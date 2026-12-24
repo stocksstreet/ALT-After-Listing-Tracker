@@ -83,7 +83,8 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Keeps prices fresh while the app is on screen: refreshes right away if the data is stale,
-     * then every minute during market hours (Mon-Fri 9:15-15:30 IST). Stops when the app is hidden.
+     * then a minute after the last refresh ended during market hours (Mon-Fri 9:15-15:30 IST).
+     * Stops when the app is hidden.
      */
     fun startAutoRefresh() {
         AppState.visible = true
@@ -206,6 +207,7 @@ class IpoViewModel(app: Application) : AndroidViewModel(app) {
             val newlyListed = merged.filter { it.isListed && before[it.id]?.isListed == false }
             val listedTargets = base.count { it.isListed }
             val updated = res.values.count { it.isListed }
+            lastAttempt = System.currentTimeMillis()   // the next automatic refresh counts from the end
             refreshing = false
             quiet = false
             progress = ""

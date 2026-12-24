@@ -55,7 +55,10 @@ object Yahoo {
         val root = JSONObject(Net.get(url))
         val results = root.getJSONObject("chart").optJSONArray("result") ?: return null
         if (results.length() == 0) return null
-        val r = results.getJSONObject(0)
+        return parseChart(results.getJSONObject(0))
+    }
+
+    private fun parseChart(r: JSONObject): Chart? {
         val ts = r.optJSONArray("timestamp") ?: return null
         val q = r.getJSONObject("indicators").getJSONArray("quote").getJSONObject(0)
         val closes = q.getJSONArray("close")
@@ -125,6 +128,27 @@ object Yahoo {
         return Quote(last.close, last.date, chart.dayPct)
     }
 
+    /** Most symbols Yahoo accepts in one request. */
+    const val BATCH = 20
+
+    /** Latest prices of up to [BATCH] symbols in a single request. Symbols Yahoo doesn't return are left out. */
+    fun fetchQuotes(symbols: List<String>): Map<String, Quote> {
+        val url = "https://query1.finance.yahoo.com/v7/finance/spark?symbols=${enc(symbols.joinToString(","))}&range=5d&interval=1d"
+        val arr = JSONObject(Net.get(url)).getJSONObject("spark").optJSONArray("result") ?: return emptyMap()
+        val out = HashMap<String, Quote>()
+        for (n in 0 until arr.length()) {
+            val item = arr.optJSONObject(n) ?: continue
+            val chart = try {
+                item.optJSONArray("response")?.optJSONObject(0)?.let { parseChart(it) }
+            } catch (e: Exception) {
+                null
+            } ?: continue
+            val last = chart.candles.lastOrNull() ?: continue
+            out[item.optString("symbol", "")] = Quote(last.close, last.date, chart.dayPct)
+        }
+        return out
+    }
+
     /** Indian (.NS/.BO) symbols Yahoo returns for a search text, NSE first. */
     private fun search(q: String): List<String> {
         val url = "https://query2.finance.yahoo.com/v1/finance/search?q=${enc(q)}&quotesCount=8&newsCount=0&lang=en-IN&region=IN"
@@ -178,14 +202,33 @@ object Quotes {
                 auto = true
             }
             val q = Yahoo.fetchQuote(sym) ?: return null
-            if (auto && i.issuePrice > 0) {
-                val ratio = q.price * i.shareFactor / i.issuePrice
-                if (ratio < 0.05 || ratio > 20) return null   // probably matched the wrong company
-            }
-            return i.copy(symbol = sym, autoSymbol = auto, cmp = q.price, cmpDate = q.date.toString(), dayPct = q.dayPct)
+            return withQuote(i, sym, auto, q)
         } catch (e: Exception) {
             return null
         }
+    }
+
+    /** Refreshes up to [Yahoo.BATCH] listed IPOs that have a symbol with one request. Keyed by IPO id; may be incomplete. */
+    fun refreshBatch(list: List<Ipo>): Map<String, Ipo> {
+        val quotes = try {
+            Yahoo.fetchQuotes(list.map { it.symbol }.distinct())
+        } catch (e: Exception) {
+            return emptyMap()
+        }
+        val out = HashMap<String, Ipo>()
+        for (i in list) {
+            val q = quotes[i.symbol] ?: continue
+            withQuote(i, i.symbol, i.autoSymbol, q)?.let { out[i.id] = it }
+        }
+        return out
+    }
+
+    private fun withQuote(i: Ipo, sym: String, auto: Boolean, q: Quote): Ipo? {
+        if (auto && i.issuePrice > 0) {
+            val ratio = q.price * i.shareFactor / i.issuePrice
+            if (ratio < 0.05 || ratio > 20) return null   // probably matched the wrong company
+        }
+        return i.copy(symbol = sym, autoSymbol = auto, cmp = q.price, cmpDate = q.date.toString(), dayPct = q.dayPct)
     }
 
     /**
